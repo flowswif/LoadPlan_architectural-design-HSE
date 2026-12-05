@@ -4,8 +4,8 @@
 title C4-L3. Компоненты контейнера «Фоновый обработчик»
 LAYOUT_TOP_DOWN()
 
-ContainerDb(db, "Операционная БД", "PostgreSQL")
-System_Ext(provider, "Платёжный провайдер")
+ContainerDb(db, "Операционная БД", "Database · PostgreSQL", "Каталог, выплаты, outbox и inbox")
+System_Ext(provider, "Платёжный провайдер", "Проводит выплаты и сообщает их статус")
 
 Container_Boundary(worker, "Фоновый обработчик · NestJS") {
     Component(clock, "Планировщик", "Component · NestJS Schedule", "Запускает опрос событий, сверку выплат и ежедневное архивирование")

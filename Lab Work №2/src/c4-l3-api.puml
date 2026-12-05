@@ -4,10 +4,10 @@
 title C4-L3. Компоненты контейнера «API приёма»
 LAYOUT_TOP_DOWN()
 
-Container(publicUi, "Клиентский интерфейс", "React / TypeScript")
-Container(staffUi, "Интерфейс сотрудников", "React / TypeScript")
-System_Ext(provider, "Платёжный провайдер")
-ContainerDb(db, "Операционная БД", "PostgreSQL")
+Container(publicUi, "Клиентский интерфейс", "SPA · React / TypeScript", "Сайт и режим киоска для каталога и оценки")
+Container(staffUi, "Интерфейс сотрудников", "SPA · React / TypeScript", "Рабочие места сотрудника пункта и менеджера")
+System_Ext(provider, "Платёжный провайдер", "Сообщает о статусе выплаты")
+ContainerDb(db, "Операционная БД", "Database · PostgreSQL", "Каталог, приёмы, аудит, outbox и inbox")
 
 Container_Boundary(api, "API приёма · NestJS") {
     Component(http, "REST-контроллеры", "Component · NestJS Controllers", "Проверка DTO, маршрутизация публичных и служебных запросов")
@@ -20,9 +20,9 @@ Container_Boundary(api, "API приёма · NestJS") {
     Component(repo, "Репозитории и аудит", "Component · TypeScript / pg", "Хранят каталог, правила, приёмы, inbox и журнал действий")
 }
 
-Rel_D(publicUi, http, "Каталог и оценка", "HTTPS/REST")
-Rel_D(staffUi, http, "Служебные операции", "HTTPS/REST")
-Rel_D(provider, webhook, "Статус выплаты", "HTTPS/webhook")
+Rel_D(publicUi, http, "Запрашивает каталог и оценку", "HTTPS/REST")
+Rel_D(staffUi, http, "Отправляет служебные запросы", "HTTPS/REST")
+Rel_D(provider, webhook, "Передаёт статус выплаты", "HTTPS/webhook")
 Rel_D(http, access, "Проверяет роль служебного запроса", "in-process")
 Rel_D(http, catalog, "Управляет каталогом и читает версии", "in-process")
 Rel_D(http, intake, "Ведёт приём и запрашивает историю", "in-process")
