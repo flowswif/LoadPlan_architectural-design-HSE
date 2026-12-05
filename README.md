@@ -14,3 +14,28 @@
 - [Отчёт по лабораторной работе](Lab%20Work%20%E2%84%961/docs/LAB_1_REPORT.md)
 - [Исходник диаграммы вариантов использования](Lab%20Work%20%E2%84%961/src/use-cases.mmd)
 - [Постановка варианта № 8](https://docs.google.com/document/d/1l9oZuIYZcej5SZnC7KZQ3wCePuF3-xnC/edit)
+
+## Лабораторная работа № 2. Архитектура C4
+
+[Отчёт по лабораторной № 2](Lab%20Work%20%E2%84%962/docs/LAB_2_REPORT.md)
+
+<details>
+<summary>Диаграммы C4</summary>
+
+### Системный контекст
+
+![C4-L1. Системный контекст](Lab%20Work%20%E2%84%962/docs/diagrams/c4-l1-context.png)
+
+### Контейнеры
+
+![C4-L2. Контейнеры](Lab%20Work%20%E2%84%962/docs/diagrams/c4-l2-containers.png)
+
+### Компоненты API приёма
+
+![C4-L3. Компоненты API приёма](Lab%20Work%20%E2%84%962/docs/diagrams/c4-l3-api.png)
+
+### Компоненты фонового обработчика
+
+![C4-L3. Компоненты фонового обработчика](Lab%20Work%20%E2%84%962/docs/diagrams/c4-l3-worker.png)
+
+</details>

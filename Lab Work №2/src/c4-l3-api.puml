@@ -1,0 +1,38 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Component>
+title C4-L3. Компоненты контейнера «API приёма»
+LAYOUT_TOP_DOWN()
+
+Container(publicUi, "Клиентский интерфейс", "React / TypeScript")
+Container(staffUi, "Интерфейс сотрудников", "React / TypeScript")
+System_Ext(provider, "Платёжный провайдер")
+ContainerDb(db, "Операционная БД", "PostgreSQL")
+
+Container_Boundary(api, "API приёма · NestJS") {
+    Component(http, "REST-контроллеры", "Component · NestJS Controllers", "Проверка DTO, маршрутизация публичных и служебных запросов")
+    Component(access, "Контроль доступа", "Component · NestJS Guards", "Разделение ролей сотрудника и менеджера; NFR-03")
+    Component(catalog, "Сервис каталога", "Component · TypeScript / NestJS", "Список типов, архив, публикация и версии правил; FR-01, FR-09–FR-11")
+    Component(intake, "Сервис приёма", "Component · TypeScript / NestJS", "Приём, инспекция, маршрут, решение и история; FR-03–FR-07, FR-12")
+    Component(estimate, "Движок оценки", "Component · TypeScript", "Применяет правила типа к состоянию устройства; FR-02, FR-04, FR-06")
+    Component(webhook, "Адаптер входящих статусов", "Component · NestJS Controller / crypto", "Проверяет подпись webhook и передаёт событие в inbox; FR-08")
+    Component(outbox, "Публикатор событий выплат", "Component · TypeScript / SQL", "Записывает задание на выплату в транзакции приёма; FR-08")
+    Component(repo, "Репозитории и аудит", "Component · TypeScript / pg", "Хранят каталог, правила, приёмы, inbox и журнал действий")
+}
+
+Rel_D(publicUi, http, "Каталог и оценка", "HTTPS/REST")
+Rel_D(staffUi, http, "Служебные операции", "HTTPS/REST")
+Rel_D(provider, webhook, "Статус выплаты", "HTTPS/webhook")
+Rel_D(http, access, "Проверяет роль служебного запроса", "in-process")
+Rel_D(http, catalog, "Управляет каталогом и читает версии", "in-process")
+Rel_D(http, intake, "Ведёт приём и запрашивает историю", "in-process")
+Rel_D(catalog, estimate, "Рассчитывает предварительную цену", "in-process")
+Rel_D(intake, estimate, "Применяет чек-лист и итоговую оценку", "in-process")
+Rel_D(catalog, repo, "Читает типы и публикует правила", "in-process")
+Rel_D(intake, repo, "Сохраняет приём и читает историю", "in-process")
+Rel_D(intake, outbox, "Ставит согласованную выплату в очередь", "in-process")
+Rel_D(webhook, repo, "Сохраняет проверенное уведомление", "in-process")
+Rel_D(outbox, db, "Добавляет одно задание на сделку", "SQL/TLS")
+Rel_D(repo, db, "Читает и сохраняет записи", "SQL/TLS")
+SHOW_LEGEND()
+@enduml

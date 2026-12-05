@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Container>
+title C4-L2. Контейнеры системы приёма электроники
+LAYOUT_TOP_DOWN()
+
+System_Boundary(reuse, "Система приёма электроники") {
+    Container(publicUi, "Клиентский интерфейс", "SPA · React / TypeScript", "Сайт и режим киоска для каталога и оценки")
+    Container(staffUi, "Интерфейс сотрудников", "SPA · React / TypeScript", "Рабочие места сотрудника пункта и менеджера")
+    Container(api, "API приёма", "API · Node.js / NestJS", "Синхронные операции, контроль ролей и приём webhook")
+    Container(worker, "Фоновый обработчик", "Worker · Node.js / NestJS", "Выплаты, сверка статусов и архивирование типов")
+    ContainerDb(db, "Операционная БД", "Database · PostgreSQL", "Каталог, версии правил, приёмы, аудит, outbox и inbox")
+}
+System_Ext(provider, "Платёжный провайдер", "Проводит выплаты")
+
+Rel_D(publicUi, api, "Каталог и оценка", "HTTPS/REST")
+Rel_D(staffUi, api, "Ведёт приёмы, правила и историю", "HTTPS/REST")
+Rel_D(api, db, "Читает данные, сохраняет изменения и события", "SQL/TLS")
+Rel_D(worker, db, "Забирает задания, сверяет выплаты и архивирует типы", "SQL/TLS")
+Rel_D(worker, provider, "Инициирует выплату и запрашивает статус", "HTTPS/REST")
+Rel_U(provider, api, "Статус выплаты (с подписью)", "HTTPS/webhook")
+SHOW_LEGEND()
+@enduml
