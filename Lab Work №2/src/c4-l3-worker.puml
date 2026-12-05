@@ -1,5 +1,4 @@
 @startuml
-!pragma layout smetana
 !include <C4/C4_Component>
 title C4-L3. Компоненты контейнера «Фоновый обработчик»
 LAYOUT_TOP_DOWN()
@@ -26,7 +25,7 @@ Rel_D(payout, state, "Проверяет допустимость переход
 Rel_D(payout, adapter, "Инициирует перевод или сверку", "in-process")
 Rel_D(payout, repo, "Сохраняет итог и записи аудита", "in-process")
 Rel_D(archive, repo, "Переоценивает критерий и архивирует", "in-process")
-Rel_D(repo, db, "Обновляет очередь, выплаты и каталог", "SQL/TLS")
+Rel_D(repo, db, "Обновляет очередь, выплаты и каталог", "PostgreSQL/TLS")
 Rel_D(adapter, provider, "Создаёт перевод или запрашивает статус", "HTTPS/REST")
 SHOW_LEGEND()
 @enduml

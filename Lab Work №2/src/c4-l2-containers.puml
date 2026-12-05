@@ -1,8 +1,7 @@
 @startuml
-!pragma layout smetana
 !include <C4/C4_Container>
 title C4-L2. Контейнеры системы приёма электроники
-LAYOUT_TOP_DOWN()
+LAYOUT_LEFT_RIGHT()
 
 System_Boundary(reuse, "Система приёма электроники") {
     Container(publicUi, "Клиентский интерфейс", "SPA · React / TypeScript", "Сайт и режим киоска для каталога и оценки")
@@ -13,11 +12,11 @@ System_Boundary(reuse, "Система приёма электроники") {
 }
 System_Ext(provider, "Платёжный провайдер", "Проводит выплаты")
 
-Rel_D(publicUi, api, "Каталог и оценка", "HTTPS/REST")
-Rel_D(staffUi, api, "Ведёт приёмы, правила и историю", "HTTPS/REST")
-Rel_D(api, db, "Читает данные, сохраняет изменения и события", "SQL/TLS")
-Rel_D(worker, db, "Забирает задания, сверяет выплаты и архивирует типы", "SQL/TLS")
-Rel_D(worker, provider, "Инициирует выплату и запрашивает статус", "HTTPS/REST")
-Rel_U(provider, api, "Статус выплаты (с подписью)", "HTTPS/webhook")
+Rel(publicUi, api, "Запрашивает цену и каталог", "HTTPS/REST")
+Rel(staffUi, api, "Ведёт приёмы, правила и историю", "HTTPS/REST")
+Rel(api, db, "Читает данные, сохраняет изменения и события", "PostgreSQL/TLS")
+Rel(worker, db, "Забирает задания, сверяет выплаты и архивирует типы", "PostgreSQL/TLS")
+Rel(worker, provider, "Инициирует выплату и запрашивает статус", "HTTPS/REST")
+Rel(provider, api, "Передаёт статус выплаты", "HTTPS/webhook")
 SHOW_LEGEND()
 @enduml
