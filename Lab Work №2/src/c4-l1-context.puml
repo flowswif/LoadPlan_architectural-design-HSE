@@ -2,6 +2,8 @@
 !include <C4/C4_Context>
 title C4-L1. Системный контекст
 LAYOUT_TOP_DOWN()
+skinparam roundcorner 16
+skinparam linetype polyline
 
 Person(client, "Клиент", "SH-01. Сдаёт подержанную электронику")
 Person(inspector, "Сотрудник пункта приёма", "SH-02. Регистрирует и проверяет устройства")

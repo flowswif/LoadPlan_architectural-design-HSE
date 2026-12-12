@@ -2,18 +2,20 @@
 !include <C4/C4_Component>
 title C4-L3. Компоненты контейнера «Фоновый обработчик»
 LAYOUT_TOP_DOWN()
+skinparam roundcorner 16
+skinparam linetype polyline
 
-ContainerDb(db, "Операционная БД", "Database · PostgreSQL", "Каталог, выплаты, outbox и inbox")
+ContainerDb(db, "Операционная БД", "Container: Database · PostgreSQL", "Каталог, выплаты, outbox и inbox")
 System_Ext(provider, "Платёжный провайдер", "Проводит выплаты и сообщает их статус")
 
 Container_Boundary(worker, "Фоновый обработчик · NestJS") {
-    Component(clock, "Планировщик", "Component · NestJS Schedule", "Запускает опрос событий, сверку выплат и ежедневное архивирование")
-    Component(consumer, "Потребитель заданий и событий", "Component · TypeScript / NestJS", "Захватывает задания из outbox и статусы из inbox; FR-08")
-    Component(payout, "Сервис выплат и сверки", "Component · TypeScript / NestJS", "Проводит выплату и сверяет неопределённые исходы; FR-08")
-    Component(state, "Правила переходов выплаты", "Component · TypeScript", "Проверяют допустимые переходы и повторные события; FR-08")
-    Component(adapter, "Клиент платёжного API", "Component · TypeScript / HTTPS client", "Отправляет запрос с постоянным ключом идемпотентности; FR-08")
-    Component(archive, "Сервис архивирования типов", "Component · TypeScript / NestJS", "Проверяет годовую неактивность в часовом поясе магазина; FR-11")
-    Component(repo, "Репозитории фоновых задач", "Component · TypeScript / pg", "Захватывают задания, сохраняют статусы и архивируют типы")
+    Component(clock, "Планировщик", "Component: NestJS Schedule", "Запускает опрос событий, сверку выплат и ежедневное архивирование")
+    Component(consumer, "Потребитель заданий и событий", "Component: TypeScript / NestJS", "Захватывает задания из outbox и статусы из inbox; FR-08")
+    Component(payout, "Сервис выплат и сверки", "Component: TypeScript / NestJS", "Проводит выплату и сверяет неопределённые исходы; FR-08")
+    Component(state, "Правила переходов выплаты", "Component: TypeScript", "Проверяют допустимые переходы и повторные события; FR-08")
+    Component(adapter, "Клиент платёжного API", "Component: TypeScript / HTTPS client", "Отправляет запрос с постоянным ключом идемпотентности; FR-08")
+    Component(archive, "Сервис архивирования типов", "Component: TypeScript / NestJS", "Проверяет годовую неактивность в часовом поясе магазина; FR-11")
+    Component(repo, "Репозитории фоновых задач", "Component: TypeScript / pg", "Захватывают задания, сохраняют статусы и архивируют типы")
 }
 
 Rel_D(clock, consumer, "Запускает обработку заданий и уведомлений", "in-process")
