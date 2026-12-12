@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Context>
+title C4-L1. Системный контекст
+LAYOUT_TOP_DOWN()
+skinparam roundcorner 16
+skinparam linetype polyline
+
+Person(client, "Клиент", "SH-01. Сдаёт подержанную электронику")
+Person(inspector, "Сотрудник пункта приёма", "SH-02. Регистрирует и проверяет устройства")
+Person(manager, "Менеджер программы", "SH-03. Управляет каталогом и правилами")
+System(reuse, "Система приёма электроники\n[System]", "Оценивает устройства, сопровождает приём и выплату")
+System_Ext(provider, "Платёжный провайдер", "SH-04. Выполняет и подтверждает выплаты")
+
+Rel_D(client, reuse, "Просматривает каталог и получает оценку на сайте или в киоске", "HTTPS")
+Rel_D(inspector, reuse, "Оформляет приём, осмотр, решение клиента и маршрут", "HTTPS")
+Rel_D(manager, reuse, "Публикует типы и правила, просматривает архив", "HTTPS")
+Rel_D(reuse, provider, "Инициирует выплату и сверяет статус", "HTTPS/REST")
+Rel_U(provider, reuse, "Сообщает об изменении статуса выплаты", "HTTPS/webhook")
+SHOW_LEGEND()
+@enduml
