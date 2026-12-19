@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Предварительная оценка устройства</title>
 <h1>Предварительная оценка устройства</h1>
-<form id="estimate-form">
+<form action="/estimates" method="post">
   <p><label>Тип устройства
     <select name="deviceType">
       <option value="phone">Смартфон</option>
@@ -20,32 +20,5 @@
   </label></p>
   <button>Рассчитать</button>
 </form>
-<p><output for="estimate-form" id="result" aria-live="polite"></output></p>
-<script type="module">
-const form = document.querySelector('#estimate-form');
-const button = form.querySelector('button');
-const result = document.querySelector('#result');
-
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  button.disabled = true;
-  result.textContent = 'Рассчитываем…';
-  try {
-    const response = await fetch('/estimates', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(form))),
-    });
-    const data = await response.json();
-    result.textContent = response.ok
-      ? new Intl.NumberFormat('ru-RU', { style: 'currency', currency: data.currency })
-          .format(data.amountKopecks / 100)
-      : data.message;
-  } catch {
-    result.textContent = 'Не удалось получить оценку. Повторите попытку.';
-  } finally {
-    button.disabled = false;
-  }
-});
-</script>
+<p role="status">{{result}}</p>
 </html>
