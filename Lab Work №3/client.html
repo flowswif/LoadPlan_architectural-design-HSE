@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предварительная оценка устройства</title>
+<h1>Предварительная оценка устройства</h1>
+<form id="estimate-form">
+  <p><label>Тип устройства
+    <select name="deviceType">
+      <option value="phone">Смартфон</option>
+      <option value="tablet">Планшет</option>
+    </select>
+  </label></p>
+  <p><label>Заявленное состояние
+    <select name="condition">
+      <option value="good">Исправное</option>
+      <option value="worn">С заметным износом</option>
+      <option value="broken">Неисправное</option>
+    </select>
+  </label></p>
+  <button>Рассчитать</button>
+</form>
+<p><output for="estimate-form" id="result" aria-live="polite"></output></p>
+<script type="module">
+const form = document.querySelector('#estimate-form');
+const button = form.querySelector('button');
+const result = document.querySelector('#result');
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  button.disabled = true;
+  result.textContent = 'Рассчитываем…';
+  try {
+    const response = await fetch('/estimates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    });
+    const data = await response.json();
+    result.textContent = response.ok
+      ? new Intl.NumberFormat('ru-RU', { style: 'currency', currency: data.currency })
+          .format(data.amountKopecks / 100)
+      : data.message;
+  } catch {
+    result.textContent = 'Не удалось получить оценку. Повторите попытку.';
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</html>

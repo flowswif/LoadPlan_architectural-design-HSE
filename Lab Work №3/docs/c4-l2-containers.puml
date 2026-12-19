@@ -1,0 +1,35 @@
+@startuml
+!include <C4/C4_Container>
+title C4-L2. Контейнеры системы приёма электроники
+LAYOUT_LEFT_RIGHT()
+!pragma layout smetana
+AddElementTag("lab3", $bgColor="#914600", $fontColor="#FFFFFF", $legendText="Реализация ЛР № 3")
+skinparam roundcorner 16
+skinparam linetype polyline
+
+Person(client, "Клиент", "SH-01. Сдаёт подержанную электронику")
+Person(inspector, "Сотрудник пункта приёма", "SH-02. Регистрирует и проверяет устройства")
+Person(manager, "Менеджер программы", "SH-03. Управляет каталогом и правилами")
+
+System_Boundary(reuse, "Система приёма электроники") {
+    Container(publicUi, "Клиентский интерфейс", "Container: SPA · React / TypeScript", "Сайт и режим киоска для каталога и оценки")
+    Container(staffUi, "Интерфейс сотрудников", "Container: SPA · React / TypeScript", "Рабочие места сотрудника пункта и менеджера")
+    Container(api, "API приёма", "Container: API · Node.js / NestJS", "Синхронные операции, контроль ролей и приём webhook", $tags="lab3")
+    Container(worker, "Фоновый обработчик", "Container: Worker · Node.js / NestJS", "Выплаты, сверка статусов и архивирование типов")
+    ContainerDb(db, "Операционная БД", "Container: Database · PostgreSQL", "Каталог, версии правил, приёмы, аудит, outbox и inbox")
+}
+System_Ext(provider, "Платёжный провайдер", "Проводит выплаты")
+
+Rel(client, publicUi, "Смотрит каталог и получает оценку", "HTTPS")
+Rel(inspector, staffUi, "Оформляет приём и осмотр", "HTTPS")
+Rel(manager, staffUi, "Управляет каталогом и правилами", "HTTPS")
+
+Rel(publicUi, api, "Запрашивает цену и каталог", "HTTPS/REST")
+Rel(staffUi, api, "Ведёт приёмы, правила и историю", "HTTPS/REST")
+Rel(api, db, "Читает данные, сохраняет изменения и события", "PostgreSQL/TLS")
+Rel(worker, db, "Забирает задания, сверяет выплаты и архивирует типы", "PostgreSQL/TLS")
+Rel(worker, provider, "Инициирует выплату и запрашивает статус", "HTTPS/REST")
+Rel(provider, api, "Передаёт статус выплаты", "HTTPS/webhook")
+SHOW_LEGEND()
+
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+title UC-02 — предварительная оценка устройства
+hide footbox
+actor Клиент as User
+participant "Клиентский\nинтерфейс" as UI
+box "API приёма" #F3E9DC
+participant "REST-контроллеры" as API
+participant "Сервис каталога" as Catalog
+participant "Движок оценки" as Engine
+participant "Репозитории и аудит" as Repo
+end box
+database "Операционная БД\nPostgreSQL" as DB
+
+User -> UI : submit(deviceType, condition)
+UI -> API : POST /estimates {deviceType, condition}
+alt код отсутствует или некорректен
+    API --> UI : 400 Bad Request
+    UI --> User : Показать ошибку ввода
+else коды корректны
+    API -> Catalog : estimate({deviceType, condition})
+    Catalog -> Repo : findActiveRule({deviceType, condition})
+    Repo -> DB : query(SELECT …, [deviceType, condition])
+    DB --> Repo : строка правила или пустой результат
+    Repo --> Catalog : PriceRule или null
+    alt действующее правило отсутствует
+        Catalog --> API : null
+        API --> UI : 404 Not Found
+        UI --> User : Показать сообщение
+    else правило найдено
+        Catalog -> Engine : calculatePrice({version, baseKopecks, percent})
+        Engine --> Catalog : amountKopecks
+        Catalog -> Repo : save({id, deviceType, condition, version, amountKopecks})
+        Repo -> DB : query(INSERT …, [id, deviceType, version, condition, amountKopecks])
+        DB --> Repo : запись добавлена
+        Repo --> Catalog : сохранение завершено
+        Catalog --> API : Estimate
+        API --> UI : 201 Created, Estimate + currency
+        UI --> User : Показать цену в рублях
+    end
+end
+@enduml

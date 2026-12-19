@@ -1,0 +1,49 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #334155
+skinparam UsecaseBackgroundColor #F0F6FF
+skinparam UsecaseBorderColor #355988
+skinparam RectangleBorderColor #334155
+title Варианты использования системы приёма электроники
+
+actor "Клиент\n[SH-01]" as Client
+actor "Сотрудник\nпункта приёма\n[SH-02]" as Inspector
+actor "Менеджер\nпрограммы\n[SH-03]" as Manager
+actor "Платёжный\nпровайдер\n[SH-04]" as Provider
+
+rectangle "Система приёма электроники" {
+    usecase "UC-01 [FR-01]\nПросмотреть каталог" as UC01
+    usecase "UC-02 [FR-02]\nПолучить предварительную оценку" as UC02
+    usecase "UC-03 [FR-03]\nЗарегистрировать приём" as UC03
+    usecase "UC-04 [FR-04]\nЗафиксировать итоги проверки\n--\nextension points\nРасчёт итоговой цены" as UC04
+    usecase "UC-05 [FR-05]\nВыбрать маршрут устройства" as UC05
+    usecase "UC-06 [FR-06]\nРассчитать итоговую цену\nпо фактическому состоянию" as UC06
+    usecase "UC-07 [FR-07]\nПринять или отклонить предложение" as UC07
+    usecase "UC-08 [FR-08]\nПровести выплату" as UC08
+    usecase "UC-09 [FR-09]\nОпубликовать тип устройства" as UC09
+    usecase "UC-10 [FR-10]\nОбновить правила типа" as UC10
+    usecase "UC-11 [FR-11]\nПросмотреть архив типов" as UC11
+    usecase "UC-12 [FR-12]\nПросмотреть историю устройства" as UC12
+}
+Client -down- UC01
+Client -down- UC02
+Client -down- UC07
+Client -down- UC08
+Inspector -down- UC03
+Inspector -down- UC04
+Inspector -down- UC05
+Inspector -down- UC07
+Inspector -down- UC12
+Manager -down- UC09
+Manager -down- UC10
+Manager -down- UC11
+Provider -down- UC08
+UC06 .up.> UC04 : <<extend>>
+note on link
+  {Предварительной цены нет
+  или состояние отличается}
+end note
+@enduml
