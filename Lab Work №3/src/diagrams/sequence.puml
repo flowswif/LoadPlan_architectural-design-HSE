@@ -1,41 +1,43 @@
 @startuml
 title UC-02 — предварительная оценка устройства
-hide footbox
+skinparam ParticipantPadding 8
+skinparam BoxPadding 8
 actor Клиент as User
 participant "Клиентский\nинтерфейс" as UI
 box "API приёма" #F3E9DC
-participant "REST-контроллеры" as API
-participant "Сервис каталога" as Catalog
-participant "Движок оценки" as Engine
-participant "Репозитории и аудит" as Repo
+participant "REST-\nконтроллеры" as API
+participant "Сервис\nкаталога" as Catalog
+participant "Движок\nоценки" as Engine
+participant "Репозитории\nи аудит" as Repo
 end box
 database "Операционная БД\nPostgreSQL / SQLite" as DB
 
-User -> UI : submit(deviceType, condition)
-UI -> API : POST /estimates {deviceType, condition}
-alt код отсутствует или некорректен
+User -> UI : Выбрать тип и состояние
+UI -> API : POST /estimates\n(deviceType, condition)
+API -> API : create(data)
+alt некорректный ввод
     API --> UI : 400 Bad Request
-    UI --> User : Показать ошибку ввода
-else коды корректны
-    API -> Catalog : estimate(device_type, condition)
-    Catalog -> Repo : find_active_rule(device_type, condition)
-    Repo -> DB : query(SELECT …, [deviceType, condition])
-    DB --> Repo : строка правила или пустой результат
-    Repo --> Catalog : PriceRule или null
+    UI --> User : Показать ошибку
+else корректный ввод
+    API -> Catalog : estimate(device_type,\ncondition)
+    Catalog -> Repo : find_active_rule(\ndevice_type, condition)
+    Repo -> DB : query(SELECT …,\n(device_type, condition))
+    DB --> Repo : Строка или пустой список
+    Repo --> Catalog : (version, base_kopecks,\npercent) или None
     alt действующее правило отсутствует
-        Catalog --> API : null
+        Catalog --> API : None
         API --> UI : 404 Not Found
         UI --> User : Показать сообщение
     else правило найдено
-        Catalog -> Engine : calculate_price(base_kopecks, percent)
-        Engine --> Catalog : amountKopecks
-        Catalog -> Repo : save({id, deviceType, condition, version, amountKopecks})
-        Repo -> DB : query(INSERT …, [id, deviceType, version, condition, amountKopecks])
-        DB --> Repo : запись добавлена
-        Repo --> Catalog : сохранение завершено
-        Catalog --> API : Estimate
-        API --> UI : 201 Created, HTML с ценой или оценка в JSON
-        UI --> User : Показать цену в рублях
+        Catalog -> Engine : calculate_price(\nbase_kopecks, percent)
+        Engine --> Catalog : amount_kopecks
+        Catalog -> Repo : save(estimate)
+        Repo -> DB : query(INSERT …, параметры оценки)
+        DB --> Repo : Запись сохранена
+        Repo --> Catalog : Сохранение завершено
+        Catalog --> API : Словарь оценки
+        API --> UI : 201 Created\nHTML или JSON
+        UI --> User : Показать цену
     end
 end
 @enduml
