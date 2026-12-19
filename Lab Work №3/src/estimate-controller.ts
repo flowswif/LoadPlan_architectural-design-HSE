@@ -9,7 +9,7 @@ export class EstimateController {
   @Get()
   @Header('Content-Type', 'text/html; charset=utf-8')
   showForm() {
-    return readFile('client.html', 'utf8');
+    return readFile('src/client.html', 'utf8');
   }
 
   @Post('estimates')

@@ -3,18 +3,18 @@ const { test } = require('node:test');
 const { NestFactory } = require('@nestjs/core');
 const { Module } = require('@nestjs/common');
 const { readFile } = require('node:fs/promises');
-const { CatalogService } = require('./dist/catalog');
-const { openDatabase } = require('./dist/database');
-const { EstimateController } = require('./dist/estimate-controller');
-const { EstimateRepository } = require('./dist/estimate-repository');
+const { CatalogService } = require('../dist/catalog');
+const { openDatabase } = require('../dist/database');
+const { EstimateController } = require('../dist/estimate-controller');
+const { EstimateRepository } = require('../dist/estimate-repository');
 
 test('UC-02 — форма, расчёт, запись, неподдерживаемый тип и неверный ввод', async () => {
   process.env.PGLITE_DIR ??= 'memory://';
   const database = openDatabase();
   let app;
   try {
-    await database.executeScript(await readFile('sql/schema.sql', 'utf8'));
-    await database.executeScript(await readFile('sql/demo.sql', 'utf8'));
+    await database.executeScript(await readFile('src/sql/schema.sql', 'utf8'));
+    await database.executeScript(await readFile('src/sql/demo.sql', 'utf8'));
 
     const repository = new EstimateRepository(database);
     class TestModule {}

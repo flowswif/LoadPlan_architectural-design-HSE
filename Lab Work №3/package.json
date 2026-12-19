@@ -6,7 +6,7 @@
     "build": "tsc",
     "start": "node dist/main.js",
     "db:setup": "node dist/setup.js",
-    "verify": "node --test verify.cjs"
+    "verify": "node --test src/verify.cjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.15",
