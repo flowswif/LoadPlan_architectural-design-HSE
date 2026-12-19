@@ -10,17 +10,17 @@ skinparam linetype polyline
 Container(publicUi, "Клиентский интерфейс", "Container: SPA · React / TypeScript", "Сайт и режим киоска для каталога и оценки")
 Container(staffUi, "Интерфейс сотрудников", "Container: SPA · React / TypeScript", "Рабочие места сотрудника пункта и менеджера")
 System_Ext(provider, "Платёжный провайдер", "Сообщает о статусе выплаты")
-ContainerDb(db, "Операционная БД", "Container: Database · PostgreSQL", "Каталог, приёмы, аудит, outbox и inbox")
+ContainerDb(db, "Операционная БД", "Container: Database · PostgreSQL / SQLite для демо", "Каталог, приёмы, аудит, outbox и inbox")
 
-Container_Boundary(api, "API приёма · NestJS") {
-    Component(http, "REST-контроллеры", "Component: NestJS Controllers", "Проверка DTO, маршрутизация публичных и служебных запросов", $tags="lab3")
-    Component(access, "Контроль доступа", "Component: NestJS Guards", "Разделение ролей сотрудника и менеджера; NFR-03")
-    Component(catalog, "Сервис каталога", "Component: TypeScript / NestJS", "Список типов, архив, правила и предварительная оценка; FR-01, FR-02, FR-09–FR-11", $tags="lab3")
-    Component(intake, "Сервис приёма", "Component: TypeScript / NestJS", "Приём, инспекция, маршрут, решение и история; FR-03–FR-07, FR-12")
-    Component(estimate, "Движок оценки", "Component: TypeScript", "Применяет правила типа к состоянию устройства; FR-02, FR-04, FR-06", $tags="lab3")
-    Component(webhook, "Адаптер входящих статусов", "Component: NestJS Controller / crypto", "Проверяет подпись webhook и передаёт событие в inbox; FR-08")
-    Component(outbox, "Публикатор событий выплат", "Component: TypeScript / SQL", "Записывает задание на выплату в транзакции приёма; FR-08")
-    Component(repo, "Репозитории и аудит", "Component: TypeScript / pg", "Хранят каталог, правила, оценки, приёмы, inbox и журнал действий", $tags="lab3")
+Container_Boundary(api, "API приёма · Python") {
+    Component(http, "REST-контроллеры", "Component: Python / HTTP", "Проверка DTO, маршрутизация публичных и служебных запросов", $tags="lab3")
+    Component(access, "Контроль доступа", "Component: проверка ролей", "Разделение ролей сотрудника и менеджера; NFR-03")
+    Component(catalog, "Сервис каталога", "Component: Python", "Список типов, архив, правила и предварительная оценка; FR-01, FR-02, FR-09–FR-11", $tags="lab3")
+    Component(intake, "Сервис приёма", "Component: Python", "Приём, инспекция, маршрут, решение и история; FR-03–FR-07, FR-12")
+    Component(estimate, "Движок оценки", "Component: Python", "Применяет правила типа к состоянию устройства; FR-02, FR-04, FR-06", $tags="lab3")
+    Component(webhook, "Адаптер входящих статусов", "Component: HTTP webhook", "Проверяет подпись webhook и передаёт событие в inbox; FR-08")
+    Component(outbox, "Публикатор событий выплат", "Component: SQL", "Записывает задание на выплату в транзакции приёма; FR-08")
+    Component(repo, "Репозитории и аудит", "Component: Python / SQL", "Хранят каталог, правила, оценки, приёмы, inbox и журнал действий", $tags="lab3")
 }
 
 Rel(publicUi, http, "Запрашивает каталог и оценку", "HTTPS/REST")
@@ -36,7 +36,7 @@ Rel(intake, repo, "Сохраняет приём и читает историю"
 Rel(intake, outbox, "Ставит согласованную выплату в очередь", "in-process")
 Rel(webhook, repo, "Сохраняет проверенное уведомление", "in-process")
 Rel(outbox, db, "Добавляет одно задание на сделку", "PostgreSQL/TLS")
-Rel(repo, db, "Читает и сохраняет записи", "PostgreSQL/TLS")
+Rel(repo, db, "Читает и сохраняет записи", "SQL")
 SHOW_LEGEND()
 
 @enduml

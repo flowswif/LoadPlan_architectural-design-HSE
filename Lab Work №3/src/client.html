@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предварительная оценка устройства</title>
+<h1>Предварительная оценка устройства</h1>
+<form action="/estimates" method="post">
+  <p><label>Тип устройства
+    <select name="deviceType">
+      <option value="phone">Смартфон</option>
+      <option value="tablet">Планшет</option>
+    </select>
+  </label></p>
+  <p><label>Заявленное состояние
+    <select name="condition">
+      <option value="good">Исправное</option>
+      <option value="worn">С заметным износом</option>
+      <option value="broken">Неисправное</option>
+    </select>
+  </label></p>
+  <button>Рассчитать</button>
+</form>
+<p role="status">{{result}}</p>
+</html>
