@@ -13,30 +13,30 @@ end box
 database "Операционная БД\nPostgreSQL / SQLite" as DB
 
 User -> UI : Выбрать тип и состояние
-UI -> API : POST /estimates\n(deviceType, condition)
-API -> API : create(data)
+UI -> API : Отправить запрос на оценку\n(POST /estimates: deviceType, condition)
+API -> API : Проверить поля запроса (create(data))
 alt некорректный ввод
-    API --> UI : 400 Bad Request
+    API --> UI : Отклонить некорректный запрос (400)
     UI --> User : Показать ошибку
 else корректный ввод
-    API -> Catalog : estimate(device_type,\ncondition)
-    Catalog -> Repo : find_active_rule(\ndevice_type, condition)
-    Repo -> DB : query(SELECT …,\n(device_type, condition))
-    DB --> Repo : Строка или пустой список
-    Repo --> Catalog : (version, base_kopecks,\npercent) или None
+    API -> Catalog : Запросить предварительную оценку\n(estimate(device_type, condition))
+    Catalog -> Repo : Запросить действующее правило\n(find_active_rule(device_type, condition))
+    Repo -> DB : Прочитать правило для типа и состояния\n(query: SELECT, device_type и condition)
+    DB --> Repo : Вернуть найденную строку или пустой список
+    Repo --> Catalog : Передать версию, базовую цену и процент\nили сообщить, что правила нет (None)
     alt действующее правило отсутствует
-        Catalog --> API : None
-        API --> UI : 404 Not Found
+        Catalog --> API : Сообщить, что оценки нет (None)
+        API --> UI : Сообщить, что правило отсутствует (404)
         UI --> User : Показать сообщение
     else правило найдено
-        Catalog -> Engine : calculate_price(\nbase_kopecks, percent)
-        Engine --> Catalog : amount_kopecks
-        Catalog -> Repo : save(estimate)
-        Repo -> DB : query(INSERT …, параметры оценки)
-        DB --> Repo : Запись сохранена
-        Repo --> Catalog : Сохранение завершено
-        Catalog --> API : Словарь оценки
-        API --> UI : 201 Created\nHTML или JSON
+        Catalog -> Engine : Рассчитать цену в копейках\n(calculate_price(base_kopecks, percent))
+        Engine --> Catalog : Вернуть рассчитанную сумму
+        Catalog -> Repo : Сохранить результат оценки (save(estimate))
+        Repo -> DB : Добавить запись об оценке\n(query: INSERT, поля оценки)
+        DB --> Repo : Подтвердить добавление записи
+        Repo --> Catalog : Подтвердить сохранение оценки
+        Catalog --> API : Вернуть сумму и данные оценки
+        API --> UI : Передать результат (201, HTML или JSON)
         UI --> User : Показать цену
     end
 end
