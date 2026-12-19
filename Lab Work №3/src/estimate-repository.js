@@ -1,15 +1,10 @@
-import type { ActiveRuleReader, EstimateWriter } from './catalog';
-import type { Estimate, EstimateRequest, PriceRule } from './estimate';
+class EstimateRepository {
+  constructor(db) {
+    this.db = db;
+  }
 
-export interface SqlClient {
-  query<Row>(statement: string, parameters: unknown[]): Promise<{ rows: Row[] }>;
-}
-
-export class EstimateRepository implements ActiveRuleReader, EstimateWriter {
-  constructor(private readonly db: SqlClient) {}
-
-  async findActiveRule({ deviceType, condition }: EstimateRequest): Promise<PriceRule | null> {
-    const result = await this.db.query<PriceRule>(
+  async findActiveRule({ deviceType, condition }) {
+    const result = await this.db.query(
       `SELECT rv.version, rv.base_kopecks AS "baseKopecks", cr.percent
          FROM device_types dt
          JOIN active_rules ar ON ar.device_type = dt.code
@@ -21,7 +16,7 @@ export class EstimateRepository implements ActiveRuleReader, EstimateWriter {
     return result.rows[0] ?? null;
   }
 
-  async save(estimate: Estimate): Promise<void> {
+  async save(estimate) {
     await this.db.query(
       `INSERT INTO estimates (id, device_type, version, condition, amount_kopecks)
        VALUES ($1, $2, $3, $4, $5)`,
@@ -29,3 +24,5 @@ export class EstimateRepository implements ActiveRuleReader, EstimateWriter {
     );
   }
 }
+
+module.exports = { EstimateRepository };

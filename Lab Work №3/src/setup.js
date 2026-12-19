@@ -1,5 +1,5 @@
-import { readFile } from 'node:fs/promises';
-import { openDatabase } from './database';
+const { readFile } = require('node:fs/promises');
+const { openDatabase } = require('./database');
 
 async function setup() {
   const database = openDatabase();
@@ -13,7 +13,7 @@ async function setup() {
   }
 }
 
-setup().catch((error: unknown) => {
+setup().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
